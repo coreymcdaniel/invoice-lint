@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>invoice-lint · Check invoice JSON and CSV files</title>
+  <meta name="description" content="A free, browser-only checker for invoice JSON and CSV files. Finds missing fields, tax and total math mistakes, duplicate invoice numbers, invalid dates and currencies, and e-invoice readiness gaps. Your data never leaves your browser.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f3d3e'/%3E%3Cpath d='M9 7h10l4 4v14H9z' fill='%23ffffff'/%3E%3Cpath d='M12 16l3 3 6-6' fill='none' stroke='%230f766e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="invoice-lint home">
+        <svg class="brand-mark" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect width="32" height="32" rx="7" fill="#0f3d3e"/>
+          <path d="M9 7h10l4 4v14H9z" fill="#ffffff"/>
+          <path d="M12 16l3 3 6-6" fill="none" stroke="#0f766e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-name">invoice-lint</span>
+      </a>
+      <nav aria-label="Site">
+        <ul class="nav-list">
+          <li><a href="#rules">Rules</a></li>
+          <li><a href="https://github.com/coreymcd37/invoice-lint">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title">Check invoices before you send them</h1>
+      <p class="lede">Drop in an invoice <strong>JSON</strong> or <strong>CSV</strong> file and get a clear pass/fail report: missing required fields, tax and total math mistakes, duplicate invoice numbers, invalid dates and currencies, and basic e-invoice readiness gaps.</p>
+      <p class="privacy"><span class="privacy-dot" aria-hidden="true"></span> Runs entirely in your browser. Your invoice data is never uploaded.</p>
+    </section>
+
+    <section class="panel input-panel" aria-labelledby="input-title">
+      <h2 id="input-title">1. Add your invoices</h2>
+
+      <div id="dropzone" class="dropzone">
+        <svg class="drop-icon" width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
+        </svg>
+        <p class="drop-title">Drag and drop a .json or .csv file here</p>
+        <p class="drop-or">or</p>
+        <label class="button button-primary" for="file-input">Choose a file</label>
+        <input id="file-input" class="visually-hidden-input" type="file" accept=".json,.csv,application/json,text/csv">
+        <p id="file-name" class="file-name" aria-live="polite"></p>
+      </div>
+
+      <div class="paste-block">
+        <label for="paste-input" class="field-label">Or paste JSON or CSV</label>
+        <textarea id="paste-input" rows="7" spellcheck="false" placeholder='[{"invoice_number": "INV-1001", "issue_date": "2026-03-01", ...}]'></textarea>
+        <div class="button-row">
+          <button type="button" id="check-paste" class="button button-primary">Check pasted text</button>
+          <button type="button" id="load-valid" class="button">Load valid sample</button>
+          <button type="button" id="load-broken" class="button">Load broken sample</button>
+          <button type="button" id="load-csv" class="button">Load CSV sample</button>
+          <button type="button" id="clear-all" class="button button-quiet">Clear</button>
+        </div>
+      </div>
+      <p id="input-error" class="input-error" role="alert" hidden></p>
+    </section>
+
+    <section id="results" class="panel results-panel" aria-labelledby="results-title" hidden>
+      <div class="results-head">
+        <h2 id="results-title">2. Results</h2>
+        <p id="badge" class="badge" role="status"></p>
+      </div>
+      <p id="results-source" class="results-source"></p>
+
+      <dl class="stats" id="stats"></dl>
+
+      <div class="results-actions">
+        <button type="button" id="download-report" class="button">Download JSON report</button>
+        <button type="button" id="copy-report" class="button">Copy report</button>
+        <span id="copy-status" class="copy-status" role="status"></span>
+      </div>
+
+      <h3 id="invoices-title">Invoices</h3>
+      <div class="table-scroll" role="region" aria-labelledby="invoices-title" tabindex="0">
+        <table class="invoice-table">
+          <thead>
+            <tr><th scope="col">#</th><th scope="col">Invoice</th><th scope="col">Status</th><th scope="col" class="num">Errors</th><th scope="col" class="num">Warnings</th></tr>
+          </thead>
+          <tbody id="invoice-rows"></tbody>
+        </table>
+      </div>
+
+      <h3 id="issues-title">Issues</h3>
+      <div class="filters" role="group" aria-label="Filter issues">
+        <div class="filter">
+          <label for="filter-severity">Severity</label>
+          <select id="filter-severity">
+            <option value="all">All severities</option>
+            <option value="error">Errors only</option>
+            <option value="warning">Warnings only</option>
+          </select>
+        </div>
+        <div class="filter">
+          <label for="filter-rule">Rule</label>
+          <select id="filter-rule">
+            <option value="all">All rules</option>
+          </select>
+        </div>
+        <p id="filter-count" class="filter-count" aria-live="polite"></p>
+      </div>
+
+      <div class="table-scroll" role="region" aria-labelledby="issues-title" tabindex="0">
+        <table class="issue-table">
+          <thead>
+            <tr>
+              <th scope="col">Severity</th>
+              <th scope="col">Rule</th>
+              <th scope="col">Invoice</th>
+              <th scope="col">Location</th>
+              <th scope="col">Problem and fix</th>
+            </tr>
+          </thead>
+          <tbody id="issue-rows"></tbody>
+        </table>
+      </div>
+      <p id="no-issues" class="empty-state" hidden>No issues match this filter.</p>
+
+      <details class="rule-breakdown">
+        <summary>Rule breakdown</summary>
+        <div class="table-scroll" role="region" aria-label="Rule breakdown" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">Rule</th><th scope="col">Check</th><th scope="col" class="num">Errors</th><th scope="col" class="num">Warnings</th></tr></thead>
+            <tbody id="rule-rows"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="rules" class="panel" aria-labelledby="rules-title">
+      <h2 id="rules-title">What gets checked</h2>
+      <div class="table-scroll" role="region" aria-labelledby="rules-title" tabindex="0">
+        <table class="rules-table">
+          <thead><tr><th scope="col">Rule</th><th scope="col">Severity</th><th scope="col">Check</th></tr></thead>
+          <tbody>
+            <tr><td><code>INV-001</code></td><td>Error</td><td>Required header fields: <code>invoice_number</code>, <code>issue_date</code>, <code>currency</code>, <code>seller.name</code>, <code>buyer.name</code>, <code>total</code>.</td></tr>
+            <tr><td><code>INV-002</code></td><td>Error</td><td><code>issue_date</code> and <code>due_date</code> are real ISO-8601 dates (YYYY-MM-DD), and <code>due_date</code> is not before <code>issue_date</code>.</td></tr>
+            <tr><td><code>INV-003</code></td><td>Error</td><td><code>currency</code> is an active ISO-4217 code in uppercase, such as USD or EUR.</td></tr>
+            <tr><td><code>INV-004</code></td><td>Error</td><td>Each line item: quantity × unit price equals line total, within rounding tolerance.</td></tr>
+            <tr><td><code>INV-005</code></td><td>Error</td><td>Line totals add up to the subtotal, and subtotal + tax − discount equals total.</td></tr>
+            <tr><td><code>INV-006</code></td><td>Error</td><td>No invoice number is used twice in the same file.</td></tr>
+            <tr><td><code>INV-007</code></td><td>Warning</td><td>E-invoice readiness: seller tax ID (VAT/EIN), buyer address, payment terms, and negative or zero quantities or totals.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Prefer the command line? The same checks run with <code>npx invoice-lint invoices.json</code>. See the <a href="https://github.com/coreymcd37/invoice-lint#readme">README</a> for usage and file formats.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>invoice-lint is free and open source under the <a href="https://github.com/coreymcd37/invoice-lint/blob/main/LICENSE">MIT License</a>. Made by <a href="https://coreymcdaniel.com">Corey McDaniel</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,109 @@
+[
+  {
+    "invoice_number": "INV-2026-001",
+    "issue_date": "2026-03-02",
+    "due_date": "2026-04-01",
+    "currency": "USD",
+    "seller": {
+      "name": "Desert Sun Bookkeeping LLC",
+      "tax_id": "EIN 12-3456789",
+      "address": "100 W Washington St, Phoenix, AZ 85003, US"
+    },
+    "buyer": {
+      "name": "Saguaro Community Garden",
+      "address": "42 E Palm Ln, Phoenix, AZ 85004, US"
+    },
+    "payment_terms": "Net 30",
+    "line_items": [
+      {
+        "description": "Monthly bookkeeping",
+        "quantity": 1,
+        "unit_price": 450,
+        "line_total": 450
+      },
+      {
+        "description": "Payroll processing (per employee)",
+        "quantity": 6,
+        "unit_price": 12.5,
+        "line_total": 75
+      },
+      {
+        "description": "Consulting hours",
+        "quantity": 3,
+        "unit_price": 0.335,
+        "line_total": 1.01
+      }
+    ],
+    "subtotal": 526.01,
+    "tax": 45.27,
+    "discount": 26.01,
+    "total": 545.27
+  },
+  {
+    "invoice_number": "INV-2026-002",
+    "issue_date": "2026-03-10",
+    "due_date": "2026-03-10",
+    "currency": "EUR",
+    "seller": {
+      "name": "Rhein Werkstatt GmbH",
+      "tax_id": "DE123456789",
+      "address": "Hauptstrasse 5, 50667 Köln, DE"
+    },
+    "buyer": {
+      "name": "Atelier Lumière SARL",
+      "address": "12 rue des Lilas, 75011 Paris, FR"
+    },
+    "payment_terms": "Due on receipt",
+    "line_items": [
+      {
+        "description": "Oak shelf, made to order",
+        "quantity": 2,
+        "unit_price": 189.9,
+        "line_total": 379.8
+      },
+      {
+        "description": "Delivery",
+        "quantity": 1,
+        "unit_price": 35,
+        "line_total": 35
+      }
+    ],
+    "subtotal": 414.8,
+    "tax": 0,
+    "discount": 0,
+    "total": 414.8
+  },
+  {
+    "invoice_number": "INV-2026-003",
+    "issue_date": "2026-03-12",
+    "due_date": "2026-04-11",
+    "currency": "JPY",
+    "seller": {
+      "name": "Kanda Print Studio",
+      "tax_id": "T1234567890123",
+      "address": "1-2-3 Kanda, Chiyoda-ku, Tokyo, JP"
+    },
+    "buyer": {
+      "name": "Harbor Design KK",
+      "address": "4-5-6 Minato, Yokohama, JP"
+    },
+    "payment_terms": "Net 30",
+    "line_items": [
+      {
+        "description": "Poster printing",
+        "quantity": 150,
+        "unit_price": 120,
+        "line_total": 18000
+      },
+      {
+        "description": "Design adjustment",
+        "quantity": 1,
+        "unit_price": 5000,
+        "line_total": 5000
+      }
+    ],
+    "subtotal": 23000,
+    "tax": 2300,
+    "total": 25300
+  }
+]

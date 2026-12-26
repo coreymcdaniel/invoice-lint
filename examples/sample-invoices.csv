@@ -1,0 +1,6 @@
+invoice_number,issue_date,due_date,currency,seller_name,seller_tax_id,seller_address,buyer_name,buyer_address,payment_terms,description,quantity,unit_price,line_total,subtotal,tax,discount,total
+CSV-1001,2026-03-03,2026-04-02,USD,Desert Sun Bookkeeping LLC,EIN 12-3456789,"100 W Washington St, Phoenix, AZ 85003, US",Saguaro Community Garden,"42 E Palm Ln, Phoenix, AZ 85004, US",Net 30,Monthly bookkeeping,1,450.00,450.00,525.00,45.19,0,570.19
+CSV-1001,2026-03-03,2026-04-02,USD,Desert Sun Bookkeeping LLC,EIN 12-3456789,"100 W Washington St, Phoenix, AZ 85003, US",Saguaro Community Garden,"42 E Palm Ln, Phoenix, AZ 85004, US",Net 30,"Payroll processing, per employee",6,12.50,75.00,525.00,45.19,0,570.19
+CSV-1002,2026-03-05,2026-03-20,CAD,Northern Ledger Co.,,,"Maple Leaf Cafe","18 King St W, Toronto, ON, CA",,Bookkeeping cleanup,5,60.00,300.00,300.00,39.00,0,339.00
+CSV-1002,2026-03-05,2026-03-20,CAD,Northern Ledger Co.,,,"Maple Leaf Cafe","18 King St W, Toronto, ON, CA",,"Receipt scanning ""rush"" service",1,25.00,20.00,300.00,39.00,0,339.00
+CSV-1003,2026-03-21,,GBP,Thames Accounts Ltd,GB123456789,"1 High St, London, GB",Riverside Theatre,,Net 14,Annual accounts review,1,900.00,900.00,900.00,180.00,50.00,1000.00
