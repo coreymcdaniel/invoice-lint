@@ -40,10 +40,10 @@
   "author": "Corey McDaniel (https://coreymcdaniel.com)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/coreymcd37/invoice-lint.git"
+    "url": "git+https://github.com/coreymcdaniel/invoice-lint.git"
   },
-  "homepage": "https://coreymcd37.github.io/invoice-lint/",
+  "homepage": "https://coreymcdaniel.github.io/invoice-lint/",
   "bugs": {
-    "url": "https://github.com/coreymcd37/invoice-lint/issues"
+    "url": "https://github.com/coreymcdaniel/invoice-lint/issues"
   }
 }

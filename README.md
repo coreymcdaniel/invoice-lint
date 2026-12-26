@@ -2,7 +2,7 @@
 
 A lightweight, zero-dependency checker for invoice **JSON** and **CSV** files. It catches missing required fields, tax and total math mistakes, duplicate invoice numbers, invalid dates and currencies, and basic e-invoice readiness gaps, then prints a clear pass/fail report.
 
-**Live demo:** [coreymcd37.github.io/invoice-lint](https://coreymcd37.github.io/invoice-lint/)
+**Live demo:** [coreymcdaniel.github.io/invoice-lint](https://coreymcdaniel.github.io/invoice-lint/)
 
 The same validation engine runs in the command line and in the browser. It has no dependencies, makes no network requests, and never uploads invoice data.
 
@@ -24,7 +24,7 @@ Invoices exported from spreadsheets, billing scripts, or accounting tools often 
 Requires Node.js 18 or newer.
 
 ```bash
-git clone https://github.com/coreymcd37/invoice-lint.git
+git clone https://github.com/coreymcdaniel/invoice-lint.git
 cd invoice-lint
 
 node bin/invoice-lint.js examples/valid-invoices.json
@@ -167,7 +167,7 @@ The example above is shortened.
 
 ## Browser checker
 
-Open the [live demo](https://coreymcd37.github.io/invoice-lint/), or serve this folder locally and open `index.html` through a local web server (for example `python3 -m http.server`), because browsers block module imports from `file://` pages.
+Open the [live demo](https://coreymcdaniel.github.io/invoice-lint/), or serve this folder locally and open `index.html` through a local web server (for example `python3 -m http.server`), because browsers block module imports from `file://` pages.
 
 - Drag and drop a file, choose one with the file picker, or paste JSON or CSV
 - Load a valid sample, a broken sample, or the CSV sample with one click
