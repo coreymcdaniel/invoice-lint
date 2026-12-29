@@ -35,9 +35,10 @@ node bin/invoice-lint.js examples/sample-invoices.csv
 Usage:
 
 ```text
-invoice-lint <file.json|file.csv> [--json] [--strict]
+invoice-lint <file.json|file.csv> [--json | --sarif] [--strict]
 
   --json             Print the report as JSON
+  --sarif            Print a SARIF 2.1.0 log for CI
   --strict           Treat warnings as failures
   --format <type>    Force json or csv (default: detect from extension or content)
   --no-color         Disable colored output
@@ -50,6 +51,14 @@ You can also read from standard input:
 ```bash
 cat invoices.json | node bin/invoice-lint.js - --format json
 ```
+
+For tools that read SARIF, redirect stdout to a file:
+
+```bash
+invoice-lint examples/sample-invoices.csv --sarif > report.sarif
+```
+
+Each result includes the rule ID, severity, message and fix hint. CSV rows and field paths are included when available. Choose either `--sarif` or `--json`, not both. The exit codes below apply to all output formats.
 
 ### Exit codes
 

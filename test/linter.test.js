@@ -596,6 +596,71 @@ test('CLI exits 2 for unknown options and multiple files', () => {
   assert.equal(run(['examples/valid-invoices.json', '--format', 'xml']).status, 2);
 });
 
+test('CLI --sarif reports the full rule catalog even when the file passes', () => {
+  const result = run(['examples/valid-invoices.json', '--sarif']);
+  assert.equal(result.status, 0, result.stderr);
+  const { version, runs } = JSON.parse(result.stdout);
+  assert.equal(version, '2.1.0');
+  assert.equal(runs.length, 1);
+  const { tool, results } = runs[0];
+  assert.equal(tool.driver.name, 'invoice-lint');
+  assert.deepEqual(results, []);
+  assert.deepEqual(tool.driver.rules.map((rule) => rule.id), Object.keys(RULES));
+  for (const rule of tool.driver.rules) {
+    assert.equal(rule.shortDescription.text, RULES[rule.id].title);
+    assert.equal(rule.fullDescription.text, RULES[rule.id].description);
+  }
+});
+
+test('CLI --sarif preserves CSV locations, severities and hints', () => {
+  const file = 'examples/sample-invoices.csv';
+  const result = run([file, '--sarif']);
+  assert.equal(result.status, 1, result.stderr);
+  const { results } = JSON.parse(result.stdout).runs[0];
+  const { issues } = lint(readFileSync(example('sample-invoices.csv'), 'utf8'), { filename: file });
+  assert.equal(results.length, issues.length);
+  for (const [i, issue] of issues.entries()) {
+    const entry = results[i];
+    assert.equal(entry.ruleId, issue.rule);
+    assert.equal(entry.level, issue.severity);
+    assert.ok(entry.message.text.includes(issue.message));
+    assert.ok(entry.message.text.includes(issue.hint));
+    const { physicalLocation, logicalLocations } = entry.locations[0];
+    assert.equal(physicalLocation.artifactLocation.uri, file);
+    assert.equal(physicalLocation.region.startLine, issue.row);
+    assert.equal(logicalLocations[0].name, issue.field);
+  }
+});
+
+test('CLI --sarif keeps JSON warnings as warnings even with --strict', () => {
+  const input = JSON.stringify(baseInvoice({ payment_terms: '' }));
+  const result = run(['-', '--sarif', '--strict'], { input });
+  assert.equal(result.status, 1, result.stderr);
+  assert.equal(run(['-', '--sarif'], { input }).status, 0);
+  const [warning] = JSON.parse(result.stdout).runs[0].results;
+  assert.equal(warning.level, 'warning');
+  const { physicalLocation, logicalLocations } = warning.locations[0];
+  assert.equal(physicalLocation.artifactLocation.uri, 'stdin');
+  assert.equal(physicalLocation.region, undefined);
+  assert.equal(logicalLocations[0].name, 'payment_terms');
+});
+
+test('CLI --sarif treats braces in invoice values as literal text', () => {
+  const input = JSON.stringify(baseInvoice({ currency: '{0}' }));
+  const result = run(['-', '--sarif'], { input });
+  assert.equal(result.status, 1, result.stderr);
+  const [issue] = JSON.parse(result.stdout).runs[0].results;
+  assert.equal(issue.ruleId, 'INV-003');
+  assert.ok(issue.message.text.includes('{{0}}'));
+});
+
+test('CLI rejects simultaneous --json and --sarif before reading input', () => {
+  const result = run(['-', '--sarif', '--json']);
+  assert.equal(result.status, 2);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, /--json and --sarif/);
+});
+
 test('CLI exits 1 for malformed JSON', () => {
   const dir = mkdtempSync(join(tmpdir(), 'invoice-lint-'));
   const file = join(dir, 'bad.json');
