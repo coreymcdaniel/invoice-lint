@@ -2,7 +2,7 @@
 /**
  * invoice-lint command-line interface.
  *
- * Usage: invoice-lint <file.json|file.csv> [--json] [--strict]
+ * Usage: invoice-lint <file.json|file.csv> [--json | --sarif] [--strict]
  *
  * Exit codes:
  *   0  pass
@@ -13,7 +13,9 @@
  */
 
 import { readFileSync } from 'node:fs';
+import { isAbsolute, sep } from 'node:path';
 import process from 'node:process';
+import { pathToFileURL } from 'node:url';
 import { lint, formatReport, RULES, VERSION } from '../src/linter.js';
 
 const HELP = `invoice-lint ${VERSION}
@@ -25,6 +27,7 @@ Usage:
 
 Options:
   --json             Print the report as JSON
+  --sarif            Print a SARIF 2.1.0 log instead of the text report
   --strict           Treat warnings as failures
   --format <type>    Force the input format: json or csv (default: detect from extension or content)
   --no-color         Disable colored output
@@ -53,8 +56,35 @@ function readStdin() {
   }
 }
 
+function toSarif(report) {
+  const uri = isAbsolute(report.file)
+    ? pathToFileURL(report.file).href
+    : report.file.split(sep).map(encodeURIComponent).join('/');
+  const rules = Object.values(RULES).map(({ id, title, description, severity }) => ({
+    id,
+    shortDescription: { text: title },
+    fullDescription: { text: description },
+    defaultConfiguration: { level: severity },
+  }));
+  const results = report.issues.map(({ rule, severity, message, hint, row, field }) => {
+    const physicalLocation = { artifactLocation: { uri } };
+    if (row) physicalLocation.region = { startLine: row };
+    const location = { physicalLocation };
+    if (field) location.logicalLocations = [{ name: field }];
+    return {
+      ruleId: rule,
+      level: severity,
+      // SARIF interprets {0} as a placeholder, even when it came from the input.
+      message: { text: `${message} Fix: ${hint}`.replace(/[{}]/g, '$&$&') },
+      locations: [location],
+    };
+  });
+  const driver = { name: 'invoice-lint', version: VERSION, rules };
+  return { version: '2.1.0', runs: [{ tool: { driver }, results }] };
+}
+
 export function main(argv) {
-  const options = { json: false, strict: false, format: undefined, color: undefined };
+  const options = { json: false, sarif: false, strict: false, format: undefined, color: undefined };
   const files = [];
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -68,6 +98,7 @@ export function main(argv) {
       return 0;
     }
     if (arg === '--json') options.json = true;
+    else if (arg === '--sarif') options.sarif = true;
     else if (arg === '--strict') options.strict = true;
     else if (arg === '--no-color') options.color = false;
     else if (arg === '--color') options.color = true;
@@ -87,6 +118,7 @@ export function main(argv) {
     }
   }
 
+  if (options.json && options.sarif) return fail('--json and --sarif cannot be used together');
   if (files.length === 0) return fail('no input file given');
   if (files.length > 1) return fail('please check one file at a time');
 
@@ -106,8 +138,9 @@ export function main(argv) {
     strict: options.strict,
   });
 
-  if (options.json) {
-    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+  if (options.json || options.sarif) {
+    const report = options.sarif ? toSarif(result) : result;
+    process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
   } else {
     const color = options.color ?? (process.stdout.isTTY === true && !process.env.NO_COLOR);
     process.stdout.write(`${formatReport(result, { color })}\n`);
